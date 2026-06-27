@@ -2,36 +2,38 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 
-import { EmbeddedDemo } from "@/components/demos/EmbeddedDemo";
+import { DemoSkeleton } from "@/components/demos/DemoSkeleton";
 import { SandboxSlideOver } from "@/components/sandbox/SandboxSlideOver";
 import { ExpandOriginLink } from "@/components/ui/ExpandOriginLink";
-import { useMotionSafe } from "@/hooks/use-motion-safe";
+import { useIsMobile, useIsMobileReady } from "@/hooks/use-is-mobile";
 import { conversionTiers } from "@/lib/content";
-import { type PlaygroundDemoCard, playgroundDemoCards } from "@/lib/playground";
+import {
+  type PlaygroundDemoDefinition,
+  playgroundDemoDefinitions,
+} from "@/lib/playground";
 
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(false);
+function SandboxDemoPanel({ definition }: { definition: PlaygroundDemoDefinition }) {
+  const { Component } = definition;
 
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const onChange = () => setMatches(media.matches);
-    onChange();
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [query]);
-
-  return matches;
+  return (
+    <article id={definition.id} className="scroll-mt-24">
+      <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
+        {definition.title}
+      </h2>
+      <Component />
+    </article>
+  );
 }
 
 export function SandboxPageContent() {
-  const { scrollReveal, scrollViewport } = useMotionSafe();
-  const isMobile = useMediaQuery("(max-width: 1023px)");
-  const [activeDemo, setActiveDemo] = useState<PlaygroundDemoCard | null>(null);
+  const ready = useIsMobileReady();
+  const isMobile = useIsMobile();
+  const [activeDemo, setActiveDemo] = useState<PlaygroundDemoDefinition | null>(null);
 
-  const openDemo = useCallback((card: PlaygroundDemoCard) => {
-    setActiveDemo(card);
+  const openDemo = useCallback((definition: PlaygroundDemoDefinition) => {
+    setActiveDemo(definition);
+    window.history.replaceState(null, "", `#${definition.id}`);
   }, []);
 
   const closeDemo = useCallback(() => {
@@ -42,24 +44,30 @@ export function SandboxPageContent() {
   }, []);
 
   useEffect(() => {
+    if (!ready) return;
+
     const syncFromHash = () => {
       const id = window.location.hash.replace("#", "");
       if (!id) {
         setActiveDemo(null);
         return;
       }
-      const card = playgroundDemoCards.find((item) => item.id === id);
-      if (card && isMobile) {
-        setActiveDemo(card);
-      } else if (card && !isMobile) {
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const definition = playgroundDemoDefinitions.find((item) => item.id === id);
+      if (!definition) return;
+
+      if (isMobile) {
+        setActiveDemo(definition);
+        return;
       }
+
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
     return () => window.removeEventListener("hashchange", syncFromHash);
-  }, [isMobile]);
+  }, [ready, isMobile]);
 
   return (
     <>
@@ -75,11 +83,14 @@ export function SandboxPageContent() {
             <p className="mt-3 max-w-lg text-body-sm text-foreground-muted sm:text-body">
               Every simulation at full size — interact, pause on hover, scroll between demos.
             </p>
-            {isMobile ? (
+            {ready && isMobile ? (
               <p className="mt-3 max-w-md rounded-xl border border-border bg-background px-3.5 py-2.5 text-caption text-foreground-muted">
-                Tap a demo below to open it in a panel. For the full layout, try desktop —
-                or visit the{" "}
-                <Link href={conversionTiers.playground.href} className="text-primary underline-offset-2 hover:underline">
+                Tap a demo below to open it in a panel. For the full layout, try desktop — or
+                visit the{" "}
+                <Link
+                  href={conversionTiers.playground.href}
+                  className="text-primary underline-offset-2 hover:underline"
+                >
                   playground
                 </Link>
                 .
@@ -92,19 +103,32 @@ export function SandboxPageContent() {
         </div>
       </section>
 
-      {isMobile ? (
+      {!ready ? (
+        <section className="section-padding">
+          <div className="container-content flex flex-col gap-10">
+            {playgroundDemoDefinitions.map((definition) => (
+              <div key={definition.id}>
+                <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
+                  {definition.title}
+                </h2>
+                <DemoSkeleton />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : isMobile ? (
         <section className="section-padding-compact">
           <div className="container-content">
             <ul className="list-none space-y-3">
-              {playgroundDemoCards.map((card) => (
-                <li key={card.id}>
+              {playgroundDemoDefinitions.map((definition) => (
+                <li key={definition.id}>
                   <button
                     type="button"
-                    onClick={() => openDemo(card)}
+                    onClick={() => openDemo(definition)}
                     className="flex w-full items-center justify-between rounded-2xl border border-border bg-surface px-5 py-4 text-left transition-colors hover:border-primary/30 hover:bg-background"
                   >
                     <span className="text-sm font-semibold tracking-tight text-foreground">
-                      {card.title}
+                      {definition.title}
                     </span>
                     <span className="text-caption text-primary">Open →</span>
                   </button>
@@ -116,21 +140,8 @@ export function SandboxPageContent() {
       ) : (
         <section className="section-padding">
           <div className="container-content flex flex-col gap-section-sm lg:gap-section">
-            {playgroundDemoCards.map((card) => (
-              <motion.article
-                key={card.id}
-                id={card.id}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ ...scrollViewport, amount: 0.15 }}
-                variants={scrollReveal}
-                className="scroll-mt-24"
-              >
-                <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
-                  {card.title}
-                </h2>
-                <EmbeddedDemo amount={0.15}>{card.demo}</EmbeddedDemo>
-              </motion.article>
+            {playgroundDemoDefinitions.map((definition) => (
+              <SandboxDemoPanel key={definition.id} definition={definition} />
             ))}
           </div>
         </section>
@@ -141,7 +152,7 @@ export function SandboxPageContent() {
         title={activeDemo?.title ?? ""}
         onClose={closeDemo}
       >
-        {activeDemo?.demo}
+        {activeDemo ? <activeDemo.Component /> : null}
       </SandboxSlideOver>
 
       <section aria-label="Get started" className="cta-band">
@@ -153,7 +164,10 @@ export function SandboxPageContent() {
             <Link href={conversionTiers.demo.href} className="btn-primary-light">
               {conversionTiers.demo.label}
             </Link>
-            <ExpandOriginLink href={conversionTiers.playground.href} className="btn-secondary-light">
+            <ExpandOriginLink
+              href={conversionTiers.playground.href}
+              className="btn-secondary-light"
+            >
               {conversionTiers.playground.label}
             </ExpandOriginLink>
           </div>

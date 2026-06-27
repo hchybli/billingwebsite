@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 
 import { Button } from "@/components/ui/Button";
+import { useHeroMotion } from "@/hooks/use-hero-motion";
 import { useMotionSafe } from "@/hooks/use-motion-safe";
 import { useViewTransitionNames } from "@/hooks/use-view-transition-name";
 import type { SolutionsPageContent } from "@/lib/solutions/types";
@@ -10,6 +11,7 @@ import type { SolutionsPageContent } from "@/lib/solutions/types";
 type SolutionsHeroProps = Pick<SolutionsPageContent, "hero" | "highlightStat">;
 
 export function SolutionsHero({ hero, highlightStat }: SolutionsHeroProps) {
+  const { initial, animate } = useHeroMotion();
   const { heroContainer, heroItem, heroVisual } = useMotionSafe();
   const vt = useViewTransitionNames();
 
@@ -18,8 +20,8 @@ export function SolutionsHero({ hero, highlightStat }: SolutionsHeroProps) {
       <div className="container-content">
         <div className="grid min-w-0 items-center gap-10 sm:gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14 xl:gap-16">
           <motion.div
-            initial="initial"
-            animate="animate"
+            initial={initial}
+            animate={animate}
             variants={heroContainer}
             className="min-w-0 max-w-xl lg:max-w-none"
           >
@@ -65,8 +67,8 @@ export function SolutionsHero({ hero, highlightStat }: SolutionsHeroProps) {
           </motion.div>
 
           <motion.div
-            initial="initial"
-            animate="animate"
+            initial={initial}
+            animate={animate}
             variants={heroVisual}
             style={{ viewTransitionName: vt.heroMedia }}
             className="mockup-shell min-w-0 lg:justify-self-end"

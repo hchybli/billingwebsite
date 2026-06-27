@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentType, ReactElement } from "react";
 
 import {
   ClaimLifecycleDemo,
@@ -14,54 +14,42 @@ import {
   LazyRevenueDashboardDemo,
 } from "@/lib/lazy-demos";
 
-export type PlaygroundDemoCard = {
+export type PlaygroundDemoDefinition = {
   id: string;
   title: string;
-  demo: ReactNode;
+  Component: ComponentType;
 };
 
-const eagerDemos: PlaygroundDemoCard[] = [
-  {
-    id: "claim-lifecycle",
-    title: "Claim lifecycle",
-    demo: <ClaimLifecycleDemo />,
-  },
+export const playgroundDemoDefinitions: PlaygroundDemoDefinition[] = [
+  { id: "claim-lifecycle", title: "Claim lifecycle", Component: ClaimLifecycleDemo },
   {
     id: "eligibility-check",
     title: "Eligibility check",
-    demo: <EligibilityCheckDemo />,
+    Component: EligibilityCheckDemo,
   },
-  {
-    id: "payment-request",
-    title: "Payment request",
-    demo: <PaymentRequestDemo />,
-  },
-];
-
-const lazyDemos: PlaygroundDemoCard[] = [
+  { id: "payment-request", title: "Payment request", Component: PaymentRequestDemo },
   {
     id: "revenue-dashboard",
     title: "Revenue dashboard",
-    demo: <LazyRevenueDashboardDemo />,
+    Component: LazyRevenueDashboardDemo,
   },
-  {
-    id: "ar-recovery",
-    title: "AR recovery",
-    demo: <LazyARRecoveryDemo />,
-  },
-  {
-    id: "claim-scrubber",
-    title: "Claim scrubber",
-    demo: <LazyClaimScrubberDemo />,
-  },
+  { id: "ar-recovery", title: "AR recovery", Component: LazyARRecoveryDemo },
+  { id: "claim-scrubber", title: "Claim scrubber", Component: LazyClaimScrubberDemo },
   {
     id: "integration-flow",
     title: "Integration flow",
-    demo: <LazyIntegrationFlowDemo />,
+    Component: LazyIntegrationFlowDemo,
   },
 ];
 
-export const playgroundDemoCards: PlaygroundDemoCard[] = [
-  ...eagerDemos,
-  ...lazyDemos,
-];
+/** @deprecated Prefer playgroundDemoDefinitions + fresh `<Component />` mounts in sandbox */
+export type PlaygroundDemoCard = PlaygroundDemoDefinition & {
+  demo: ReactElement;
+};
+
+export const playgroundDemoCards: PlaygroundDemoCard[] = playgroundDemoDefinitions.map(
+  (definition) => ({
+    ...definition,
+    demo: <definition.Component />,
+  })
+);

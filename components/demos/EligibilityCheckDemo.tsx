@@ -79,9 +79,9 @@ export function EligibilityCheckDemo() {
       onMouseEnter={autoplay.onMouseEnter}
       onMouseLeave={autoplay.onMouseLeave}
     >
-      <div ref={containerRef} className="relative p-5 sm:p-6">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="rounded-xl border border-border bg-background p-4">
+      <div ref={containerRef} className="@container relative p-5 sm:p-6">
+        <div className="grid gap-5 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <div className="min-w-0 rounded-xl border border-border bg-background p-4">
             <p className="text-sm font-medium text-foreground">
               {eligibilityPatient.name}
             </p>
@@ -113,7 +113,7 @@ export function EligibilityCheckDemo() {
             </button>
           </div>
 
-          <div className="rounded-xl border border-border p-4">
+          <div className="min-w-0 rounded-xl border border-border p-4">
             <p className="text-caption font-medium uppercase tracking-[0.06em] text-foreground-subtle">
               Benefit details
             </p>
@@ -141,12 +141,12 @@ export function EligibilityCheckDemo() {
                           duration: 0.35,
                           ease: [0.22, 1, 0.36, 1],
                         }}
-                        className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5"
+                        className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5"
                       >
-                        <span className="text-sm text-foreground-muted">
+                        <span className="min-w-0 text-sm text-foreground-muted">
                           {row.label}
                         </span>
-                        <span className="text-sm font-medium text-foreground">
+                        <span className="shrink-0 text-right text-sm font-medium tabular-nums text-foreground">
                           {row.value}
                         </span>
                       </motion.div>

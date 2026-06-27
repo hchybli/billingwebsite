@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
 
 import { useInView } from "@/hooks/use-in-view";
 
@@ -56,7 +56,7 @@ export function useAutoplay({
   restartOnEnter = true,
   containerRef: externalContainerRef,
 }: UseAutoplayOptions): UseAutoplayReturn {
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = useHydratedReducedMotion();
   const internalContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = externalContainerRef ?? internalContainerRef;
   const isInView = useInView(containerRef, {

@@ -1,8 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
 
 const TRICKLE_MS = 120;
 const COMPLETE_MS = 280;
@@ -34,7 +36,7 @@ function isInternalNavigationLink(anchor: HTMLAnchorElement): boolean {
 export function NavigationProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useHydratedReducedMotion();
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
   const trickleRef = useRef<ReturnType<typeof setInterval> | null>(null);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 
@@ -15,7 +15,7 @@ const EXPAND_MS = 420;
 
 export function ExpandOriginLink({ href, className, children }: ExpandOriginLinkProps) {
   const router = useRouter();
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useHydratedReducedMotion();
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
 
   const handleClick = useCallback(

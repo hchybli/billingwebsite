@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useMotionSafe } from "@/hooks/use-motion-safe";
 
 type EmbeddedDemoProps = {
@@ -17,11 +18,16 @@ export function EmbeddedDemo({
   className = "",
   amount = 0.25,
 }: EmbeddedDemoProps) {
+  const mounted = useHydrated();
   const { reduced, scrollReveal, scrollViewport } = useMotionSafe();
+
+  if (!mounted) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div
-      initial="hidden"
+      initial={false}
       whileInView="visible"
       viewport={{ ...scrollViewport, amount }}
       variants={{

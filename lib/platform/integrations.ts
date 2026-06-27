@@ -109,6 +109,6 @@ export const howItWorksPageContent = {
     subhead:
       "Book a demo and we'll walk through the full workflow using your PMS and payer mix.",
     primary: bookDemo,
-    secondary: { label: "View pricing", href: "/pricing" },
+    secondary: launchSandbox,
   },
 } as const;

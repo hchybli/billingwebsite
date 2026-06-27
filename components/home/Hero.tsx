@@ -7,6 +7,7 @@ import { HeroDashboard } from "@/components/home/HeroDashboard";
 import { LiveRecoveryTicker } from "@/components/home/LiveRecoveryTicker";
 import { Button } from "@/components/ui/Button";
 import { ExpandOriginLink } from "@/components/ui/ExpandOriginLink";
+import { useHeroMotion } from "@/hooks/use-hero-motion";
 import { useMotionSafe } from "@/hooks/use-motion-safe";
 import { useViewTransitionNames } from "@/hooks/use-view-transition-name";
 import { conversionTiers } from "@/lib/content";
@@ -14,6 +15,7 @@ import { heroContent } from "@/lib/hero";
 import { headerActions } from "@/lib/site";
 
 export function Hero() {
+  const { initial, animate } = useHeroMotion();
   const { heroContainer, heroItem, heroVisual } = useMotionSafe();
   const vt = useViewTransitionNames();
 
@@ -22,8 +24,8 @@ export function Hero() {
       <div className="container-content">
         <div className="grid min-w-0 items-center gap-10 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 xl:gap-20">
           <motion.div
-            initial="initial"
-            animate="animate"
+            initial={initial}
+            animate={animate}
             variants={heroContainer}
             className="min-w-0 max-w-xl lg:max-w-none"
           >
@@ -72,8 +74,8 @@ export function Hero() {
           </motion.div>
 
           <motion.div
-            initial="initial"
-            animate="animate"
+            initial={initial}
+            animate={animate}
             variants={heroVisual}
             style={{ viewTransitionName: vt.heroMedia }}
             className="mockup-shell min-w-0 lg:justify-self-end"

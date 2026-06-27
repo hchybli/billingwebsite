@@ -4,10 +4,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 
 import { ExpandOriginLink } from "@/components/ui/ExpandOriginLink";
+import { useHeroMotion } from "@/hooks/use-hero-motion";
 import { useMotionSafe } from "@/hooks/use-motion-safe";
 import { playgroundContent } from "@/lib/content";
 
 export function PlaygroundHero() {
+  const { initial, animate } = useHeroMotion();
   const { heroContainer, heroItem } = useMotionSafe();
   const { hero } = playgroundContent;
 
@@ -15,8 +17,8 @@ export function PlaygroundHero() {
     <section className="relative overflow-hidden pb-10 pt-12 sm:pb-12 sm:pt-16 lg:pt-20">
       <div className="container-content">
         <motion.div
-          initial="initial"
-          animate="animate"
+          initial={initial}
+          animate={animate}
           variants={heroContainer}
           className="mx-auto max-w-3xl text-center"
         >

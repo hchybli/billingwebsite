@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
+import { useHydratedReducedMotion } from "@/hooks/use-hydrated-reduced-motion";
 import type { Transition, Variants } from "framer-motion";
 
 import {
@@ -39,7 +39,7 @@ function pickVariants(reduced: boolean, variants: Variants): Variants {
 }
 
 export function useMotionSafe() {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useHydratedReducedMotion();
 
   return {
     reduced,
